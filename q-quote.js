@@ -14,7 +14,7 @@ var TX={
  pdf:['Create quote PDF','إنشاء عرض السعر PDF'],wa:['Send on WhatsApp','أرسل على واتساب'],
  QUOTE:['QUOTE','عرض سعر'],no:['No.','رقم'],date:['Date','التاريخ'],until:['Valid until','صالح حتى'],for:['Quote for','عرض سعر لـ'],jobL:['Job','الشغلة'],
  desc:['Description','البيان'],det:['Details','التفاصيل'],amt:['Amount','المبلغ'],matR:['Material','المادة'],cutR:['Laser cutting','قص ليزر'],extR:['Bending / extra work','ثني / أعمال إضافية'],
- parts:['parts','قطعة'],sheets:['sheets','ألواح'],sheet:['sheet','لوح'],drw:['Part drawing','رسمة القطعة'],mtype:['Material','نوع المادة'],thk:['Thickness','السماكة'],gas:['Gas','الغاز'],nest:['Nesting','التعشيش'],pps:['Parts per sheet','قطع لكل لوح'],shn:['Sheets needed','عدد الألواح'],use:['Sheet use','استغلال اللوح'],cl2:['Cut length','طول القص'],pie:['Pierces','عدد الثقوب'],time:['Cutting time','وقت القص'],
+ parts:['parts','قطعة'],sheets:['sheets','ألواح'],sheet:['sheet','لوح'],drw:['Part drawing','رسمة القطعة'],mtype:['Material','نوع المادة'],thk:['Thickness','السماكة'],gas:['Gas','الغاز'],nest:['Nesting','التعشيش'],pps:['Parts per sheet','قطع لكل لوح'],shn:['Sheets needed','عدد الألواح'],use:['Sheet use','استغلال اللوح'],cl2:['Cut length','طول القص'],pie:['Pierces','عدد الثقوب'],time:['Cutting time','وقت القص'],showt:['Show the cutting time on the quote','إظهار وقت القص في عرض السعر'],
  sub:['Subtotal','المجموع'],vatR:['VAT','الضريبة'],total:['Total','المجموع الكلي'],ppR:['Price per part','سعر القطعة'],
  prep:['Prepared by','أعدّه'],appr:['Client approval','موافقة الزبون'],made:['Made with Dr.Machine Laser Help · app.drmachine.shop','صُنع بتطبيق Dr.Machine Laser Help · app.drmachine.shop'],
  wait:['Making the PDF…','جارٍ إنشاء الملف…'],done:['Quote saved.','تم حفظ عرض السعر.'],err:['Could not make the PDF. Try again.','تعذّر إنشاء الملف. حاول مجدداً.'],noco:['Type your company name first.','اكتب اسم شركتك أولاً.']
@@ -60,6 +60,7 @@ function build(){
    +'<input type="file" id="qLogoIn" accept="image/*" hidden><div style="display:flex;gap:10px;align-items:center;margin-top:8px"><button class="btn" id="qLogoB" type="button" style="min-height:40px;padding:8px 12px;font-size:14px;white-space:nowrap">'+T('addlogo')+'</button><button class="btn" id="qLogoX" type="button" style="min-height:40px;padding:8px 12px;font-size:14px;white-space:nowrap" hidden>'+T('rmlogo')+'</button><span class="note" style="font-size:12px">'+T('logoh')+'</span></div>'
    +'<div class="form" style="margin-top:10px">'+L('coi','qCoI',c.i||'','+961 …')+L('cl','qCl','','')+'</div>'
    +'<div style="margin:12px 0 4px;font-size:14px">'+T('mode')+'</div><div class="chips" id="qMode"><button class="chip on" data-m="job" type="button">'+T('job')+'</button><button class="chip" data-m="part" type="button">'+T('part')+'</button><button class="chip" data-m="min" type="button">'+T('min')+'</button></div>'
+   +'<label id="qTimeW" style="display:flex;gap:10px;align-items:center;margin-top:12px;font-size:15px;cursor:pointer"><input type="checkbox" id="qTime" style="width:22px;height:22px;flex:none">'+T('showt')+'</label>'
    +'<div class="form" style="margin-top:10px"><span id="qJobF">'+L('mat','qMat','','0','decimal')+L('cut','qCut','','0','decimal')+'</span>'
    +'<span id="qPartF" hidden>'+L('mat','qMat2','','0','decimal')+L('ppart','qPP',c.pp||'','0','decimal')+'</span>'
    +'<span id="qMinF" hidden>'+L('mat','qMat3','','0','decimal')+L('pmin','qPM',c.pm||'','0','decimal')+'</span>'
@@ -69,7 +70,9 @@ function build(){
    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn fill" id="qPdf" type="button">'+T('pdf')+'</button><button class="btn" id="qWa" type="button">'+T('wa')+'</button></div><div id="qMsg" class="note" style="margin-top:8px"></div></div>';
   // keep the 3 material inputs in sync
   ['qMat','qMat2','qMat3'].forEach(function(id){$(id).addEventListener('input',function(e){['qMat','qMat2','qMat3'].forEach(function(o){if(o!==id)$(o).value=e.target.value});upd()})});
-  $('qMode').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});$('qJobF').hidden=b.dataset.m!=='job';$('qPartF').hidden=b.dataset.m!=='part';$('qMinF').hidden=b.dataset.m!=='min';upd()};
+  $('qMode').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});$('qJobF').hidden=b.dataset.m!=='job';$('qPartF').hidden=b.dataset.m!=='part';$('qMinF').hidden=b.dataset.m!=='min';$('qTimeW').style.display=b.dataset.m==='min'?'none':'flex';upd()};
+  try{$('qTime').checked=localStorage.getItem('drm-qtime')==='1'}catch(e){}
+  $('qTime').onchange=function(){try{localStorage.setItem('drm-qtime',this.checked?'1':'0')}catch(e){}};
   body.addEventListener('input',upd);
   $('qPay').onchange=function(){var i=this.value;if(i==='')return;var tx=PAY[+i][AR()?1:0],ta=$('qTerms');var add=$('qVal').value?(AR()?' صالح لمدة '+$('qVal').value+' أيام.':' Prices valid for '+$('qVal').value+' days.'):'';ta.value=tx+add;upd();this.value=''};
   $('qLogo').onclick=$('qLogoB').onclick=function(){$('qLogoIn').click()};$('qLogoX').onclick=function(){var o=co();delete o.logo;saveCo(o);$('qLogoIn').value='';logo()};
@@ -89,7 +92,7 @@ function upd(){
 }
 function loadPDF(){return window.jspdf?Promise.resolve():new Promise(function(ok,no){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function loadImg(src){return new Promise(function(ok){if(!src)return ok(null);var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=src})}
-function page(j,r,c,img,dimg){
+function page(j,r,c,img,dimg){var showT=r.mode==='min'||!!(document.getElementById('qTime')||{}).checked;
   var W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;var g=cv.getContext('2d'),ar=AR(),BL='#1e5aa8';
   var F=function(sz,b){g.font=(b?'700 ':'')+sz+'px Arial, "Segoe UI", Tahoma, sans-serif'};
   var X=function(x){return ar?W-x:x};
@@ -107,7 +110,7 @@ function page(j,r,c,img,dimg){
   t(T('jobL').toUpperCase(),W-M,286,16,0,'#888','r');t(j.name+' · '+j.q+' '+T('parts'),W-M,322,24,1,'#1a1b1e','r');
   // table
   var y=372;g.fillStyle='#f0f3f7';g.fillRect(M,y,W-2*M,50);t(T('desc').toUpperCase(),M+16,y+33,17,1,'#555');t(T('det').toUpperCase(),M+330,y+33,17,1,'#555');t(T('amt').toUpperCase(),W-M-16,y+33,17,1,'#555','r');
-  var rows=[[T('matR'),j.mat+' '+j.th+' mm'+(j.nest?' · '+j.sheets+' '+T(j.sheets==1?'sheet':'sheets')+' '+j.SL+'×'+j.SW:''),r.mat],[T('cutR'),j.q+' '+T('parts')+' · '+fmtMin(j.min)+' · '+j.gas,r.cut]];
+  var rows=[[T('matR'),j.mat+' '+j.th+' mm'+(j.nest?' · '+j.sheets+' '+T(j.sheets==1?'sheet':'sheets')+' '+j.SL+'×'+j.SW:''),r.mat],[T('cutR'),j.q+' '+T('parts')+(showT?' · '+fmtMin(j.min):'')+' · '+j.gas,r.cut]];
   if(r.ext)rows.push([T('extR'),'',r.ext]);
   y+=32;rows.forEach(function(rw){y+=58;t(rw[0],M+16,y,22);t(rw[1],M+330,y,20,0,'#333');t(money(rw[2]),W-M-16,y,22,0,'#1a1b1e','r');g.fillStyle='#e5e7eb';g.fillRect(M,y+22,W-2*M,2)});
   // part drawing + nest image side by side, then info
@@ -118,7 +121,7 @@ function page(j,r,c,img,dimg){
   if(dimg)fit(dimg,dimg.width,dimg.height,bx1,1.6);
   var nc=j.nest&&document.querySelector('#nsOut canvas');if(nc)fit(nc,nc.width,nc.height,bx2);
   y+=bh+20;
-  var info=[[T('mtype'),j.mat],[T('thk'),j.th+' mm'],[T('gas'),j.gas]].concat(j.nest?[[T('pps'),j.per],[T('shn'),j.sheets+' × '+j.SL+' × '+j.SW+' mm'],[T('use'),pct(j.use)]]:[]).concat([[T('cl2'),(j.L).toFixed(1)+' m'],[T('pie'),j.H],[T('time'),fmtMin(j.min)]]);
+  var info=[[T('mtype'),j.mat],[T('thk'),j.th+' mm'],[T('gas'),j.gas]].concat(j.nest?[[T('pps'),j.per],[T('shn'),j.sheets+' × '+j.SL+' × '+j.SW+' mm'],[T('use'),pct(j.use)]]:[]).concat([[T('cl2'),(j.L).toFixed(1)+' m'],[T('pie'),j.H]].concat(showT?[[T('time'),fmtMin(j.min)]]:[]));
   var cw=(W-2*M)/3;
   info.forEach(function(it,i){var c0=i%3,r0=Math.floor(i/3),x0=M+c0*cw,yy=y+r0*64;g.fillStyle='#f6f8fb';g.fillRect(ar?W-x0-cw+8:x0,yy,cw-8,56);t(it[0],x0+14,yy+23,15,0,'#666');t(String(it[1]),x0+14,yy+47,20,1,'#1a1b1e')});
   y+=Math.ceil(info.length/3)*64;

@@ -35,5 +35,30 @@
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "share_target": {
+  "action": "./share-target",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "files": [
+    {
+     "name": "file",
+     "accept": [
+      ".dxf",
+      ".pdf",
+      "application/pdf",
+      "application/dxf",
+      "image/vnd.dxf",
+      "image/x-dxf",
+      "application/x-dxf",
+      "application/octet-stream",
+      "text/plain"
+     ]
+    }
+   ]
+  }
+ }
 }

@@ -7,7 +7,7 @@ var TX={
  need:['Add a drawing and nest it above, then make the quote here.','أضف رسمة واعمل التعشيش في الأعلى، ثم اعمل عرض السعر هنا.'],
  co:['My company name','اسم شركتي'],coi:['Phone · address (optional)','الهاتف · العنوان (اختياري)'],logo:['Logo','الشعار'],addlogo:['Add my logo','أضف شعاري'],chlogo:['Change logo','غيّر الشعار'],rmlogo:['Remove','إزالة'],logoh:['PNG or JPG. It goes on every quote.','PNG أو JPG. يظهر على كل عرض سعر.'],
  cl:['Client name','اسم الزبون'],mode:['Price as','طريقة التسعير'],job:['Per job','للشغلة'],part:['Per part','للقطعة'],min:['Per minute','للدقيقة'],
- mat:['Material ($)','المادة ($)'],cut:['Cutting ($)','القص ($)'],ppart:['Price per part ($)','سعر القطعة ($)'],pmin:['Price per cutting minute ($)','سعر دقيقة القص ($)'],
+ mat:['Material ($)','المادة ($)'],matu:['Material price is','سعر المادة'],psheet:['Per sheet','للوح الواحد'],ptotal:['Total for the job','إجمالي للشغلة'],cut:['Cutting ($)','القص ($)'],ppart:['Price per part ($)','سعر القطعة ($)'],pmin:['Price per cutting minute ($)','سعر دقيقة القص ($)'],
  ext:['Bending / extra ($)','ثني / إضافات ($)'],vat:['VAT %','الضريبة %'],val:['Valid for (days)','صالح لمدة (أيام)'],
  terms:['Terms (you can type your own)','الشروط (يمكنك كتابة شروطك)'],termsP:['Terms','الشروط'],pay:['Payment terms','شروط الدفع'],payc:['Choose…','اختر…'],termsD:['50% advance, balance on delivery.','50% دفعة مسبقة، والباقي عند التسليم.'],
  tot:['Total incl. VAT','المجموع مع الضريبة'],pp:['per part','للقطعة'],
@@ -39,10 +39,10 @@ function pct(u){return (u<1?u.toFixed(2):u<10?u.toFixed(1):u.toFixed(0))+'%'}
 function money(v){return '$'+(Math.round(v*100)/100).toFixed(2)}
 function calc(j){
   var m=(document.querySelector('#qMode .on')||{}).dataset;m=m?m.m:'job';
-  var mat=num('qMat'),cut=num('qCut'),ext=num('qExt'),vat=num('qVat'),sub;
+  var mp=num('qMat'),mu=($('qMatU')||{}).value||'sheet',ns=j.nest&&j.sheets>0?j.sheets:1,mat=mu==='sheet'?mp*ns:mp,cut=num('qCut'),ext=num('qExt'),vat=num('qVat'),sub;
   if(m==='part'){cut=num('qPP')*j.q;}
   if(m==='min'){cut=num('qPM')*j.min;}
-  sub=mat+cut+ext;var v=sub*vat/100;return {mode:m,mat:mat,cut:cut,ext:ext,vat:vat,sub:sub,v:v,tot:sub+v,pp:(sub+v)/j.q};
+  sub=mat+cut+ext;var v=sub*vat/100;return {mode:m,mp:mp,mu:mu,ns:ns,mat:mat,cut:cut,ext:ext,vat:vat,sub:sub,v:v,tot:sub+v,pp:(sub+v)/j.q};
 }
 var built=false;
 function build(){
@@ -61,10 +61,10 @@ function build(){
    +'<div class="form" style="margin-top:10px">'+L('coi','qCoI',c.i||'','+961 …')+L('cl','qCl','','')+'</div>'
    +'<div style="margin:12px 0 4px;font-size:14px">'+T('mode')+'</div><div class="chips" id="qMode"><button class="chip on" data-m="job" type="button">'+T('job')+'</button><button class="chip" data-m="part" type="button">'+T('part')+'</button><button class="chip" data-m="min" type="button">'+T('min')+'</button></div>'
    +'<label id="qTimeW" style="display:flex;gap:10px;align-items:center;margin-top:12px;font-size:15px;cursor:pointer"><input type="checkbox" id="qTime" style="width:22px;height:22px;flex:none">'+T('showt')+'</label>'
-   +'<div class="form" style="margin-top:10px"><span id="qJobF">'+L('mat','qMat','','0','decimal')+L('cut','qCut','','0','decimal')+'</span>'
+   +'<div class="form" style="margin-top:10px"><label>'+T('matu')+'<select id="qMatU" style="min-height:44px"><option value="sheet">'+T('psheet')+'</option><option value="total">'+T('ptotal')+'</option></select></label><span id="qJobF">'+L('mat','qMat','','0','decimal')+L('cut','qCut','','0','decimal')+'</span>'
    +'<span id="qPartF" hidden>'+L('mat','qMat2','','0','decimal')+L('ppart','qPP',c.pp||'','0','decimal')+'</span>'
    +'<span id="qMinF" hidden>'+L('mat','qMat3','','0','decimal')+L('pmin','qPM',c.pm||'','0','decimal')+'</span>'
-   +L('ext','qExt','','0','decimal')+L('vat','qVat',c.v!=null?c.v:'11','','decimal')+L('val','qVal',c.d||'7','','numeric')
+   +'<div id="qMatH" class="note" style="grid-column:1/-1;margin:-4px 0 4px;color:#5bd16f;font-weight:600"></div>'+L('ext','qExt','','0','decimal')+L('vat','qVat',c.v!=null?c.v:'11','','decimal')+L('val','qVal',c.d||'7','','numeric')
    +'<label>'+T('pay')+'<select id="qPay" style="min-height:44px"><option value="">'+T('payc')+'</option>'+PAY.map(function(p,i){return '<option value="'+i+'">'+p[AR()?1:0]+'</option>'}).join('')+'</select></label>'+'<label>'+T('terms')+'<textarea id="qTerms" rows="2" style="min-height:44px">'+esc(c.t!=null?c.t:T('termsD'))+'</textarea></label></div>'
    +'<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><span class="note" id="qPPt"></span><b id="qTot" style="font-size:26px"></b></div>'
    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn fill" id="qPdf" type="button">'+T('pdf')+'</button><button class="btn" id="qWa" type="button">'+T('wa')+'</button></div><div id="qMsg" class="note" style="margin-top:8px"></div></div>';
@@ -72,6 +72,8 @@ function build(){
   ['qMat','qMat2','qMat3'].forEach(function(id){$(id).addEventListener('input',function(e){['qMat','qMat2','qMat3'].forEach(function(o){if(o!==id)$(o).value=e.target.value});upd()})});
   $('qMode').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});$('qJobF').hidden=b.dataset.m!=='job';$('qPartF').hidden=b.dataset.m!=='part';$('qMinF').hidden=b.dataset.m!=='min';$('qTimeW').style.display=b.dataset.m==='min'?'none':'flex';upd()};
   try{$('qTime').checked=localStorage.getItem('drm-qtime')==='1'}catch(e){}
+  try{var mu0=localStorage.getItem('drm-qmatu');if(mu0)$('qMatU').value=mu0}catch(e){}
+  $('qMatU').onchange=upd;
   $('qTime').onchange=function(){try{localStorage.setItem('drm-qtime',this.checked?'1':'0')}catch(e){}};
   body.addEventListener('input',upd);
   $('qPay').onchange=function(){var i=this.value;if(i==='')return;var tx=PAY[+i][AR()?1:0],ta=$('qTerms');var add=$('qVal').value?(AR()?' صالح لمدة '+$('qVal').value+' أيام.':' Prices valid for '+$('qVal').value+' days.'):'';ta.value=tx+add;upd();this.value=''};
@@ -86,7 +88,7 @@ function upd(){
   var j=job();if(!$('qMain'))return;$('qNeed').textContent=j?'':T('need');$('qMain').style.display=j?'':'none';if(!j)return;
   var box=function(a,b){return '<div style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px"><small class="note" style="display:block">'+a+'</small><b>'+esc(b)+'</b></div>'};
   $('qSum').innerHTML=box(T('jobL'),j.name)+box(AR()?'الكمية':'Quantity',j.q+' '+T('parts'))+box(AR()?'المادة':'Material',j.mat+' '+j.th+' mm')+box(T('time'),fmtMin(j.min))+(j.nest?box(T('shn'),j.sheets+' × '+j.SL+'×'+j.SW)+box(T('use'),pct(j.use)):'');
-  var r=calc(j);$('qTot').textContent=money(r.tot);$('qPPt').innerHTML=T('tot')+'<br>'+money(r.pp)+' '+T('pp');
+  var r=calc(j);$('qTot').textContent=money(r.tot);var mh=$('qMatH');if(mh){mh.style.color='#5bd16f';mh.textContent=r.mu==='sheet'&&r.mp>0?(j.nest?(AR()?r.ns+' '+T(r.ns==1?'sheet':'sheets')+' × '+money(r.mp)+' = '+money(r.mat):r.ns+' '+T(r.ns==1?'sheet':'sheets')+' × '+money(r.mp)+' = '+money(r.mat)):(mh.style.color='#ffb020',AR()?'شغّل التعشيش ليُحسب عدد الألواح. الآن محسوب لوح واحد.':'Turn on nesting to count the sheets. Now counted as 1 sheet.')):''}try{localStorage.setItem('drm-qmatu',r.mu)}catch(e){}$('qPPt').innerHTML=T('tot')+'<br>'+money(r.pp)+' '+T('pp');
   if(!$('qLogo').querySelector('img'))logo();
   var c=co();c.n=$('qCo').value;c.i=$('qCoI').value;c.v=$('qVat').value;c.d=$('qVal').value;c.t=$('qTerms').value;c.pp=$('qPP').value;c.pm=$('qPM').value;saveCo(c);
 }
@@ -110,7 +112,7 @@ function page(j,r,c,img,dimg){var showT=r.mode==='min'||!!(document.getElementBy
   t(T('jobL').toUpperCase(),W-M,286,16,0,'#888','r');t(j.name+' · '+j.q+' '+T('parts'),W-M,322,24,1,'#1a1b1e','r');
   // table
   var y=372;g.fillStyle='#f0f3f7';g.fillRect(M,y,W-2*M,50);t(T('desc').toUpperCase(),M+16,y+33,17,1,'#555');t(T('det').toUpperCase(),M+330,y+33,17,1,'#555');t(T('amt').toUpperCase(),W-M-16,y+33,17,1,'#555','r');
-  var rows=[[T('matR'),j.mat+' '+j.th+' mm'+(j.nest?' · '+j.sheets+' '+T(j.sheets==1?'sheet':'sheets')+' '+j.SL+'×'+j.SW:''),r.mat],[T('cutR'),j.q+' '+T('parts')+(showT?' · '+fmtMin(j.min):'')+' · '+j.gas,r.cut]];
+  var rows=[[T('matR'),j.mat+' '+j.th+' mm'+(j.nest?' · '+j.sheets+' '+T(j.sheets==1?'sheet':'sheets')+' '+j.SL+'×'+j.SW+(r.mu==='sheet'&&r.mp>0?' × '+money(r.mp):''):''),r.mat],[T('cutR'),j.q+' '+T('parts')+(showT?' · '+fmtMin(j.min):'')+' · '+j.gas,r.cut]];
   if(r.ext)rows.push([T('extR'),'',r.ext]);
   y+=32;rows.forEach(function(rw){y+=58;t(rw[0],M+16,y,22);t(rw[1],M+330,y,20,0,'#333');t(money(rw[2]),W-M-16,y,22,0,'#1a1b1e','r');g.fillStyle='#e5e7eb';g.fillRect(M,y+22,W-2*M,2)});
   // part drawing + nest image side by side, then info
@@ -338,4 +340,46 @@ function ui(){
       else if(/DXF أو PDF/.test(s))nt.textContent=s.replace('DXF أو PDF','DXF أو DWG أو PDF');}}
 }
 setInterval(ui,700);ui();
+})();
+
+/* big-screen nest preview */
+(function(){
+function ar(){return document.documentElement.lang==='ar'}
+var st={i:0,z:1};
+function sheets(){try{return window.drmNestSheets?window.drmNestSheets():[]}catch(e){return []}}
+function open(i){var S=sheets();if(!S.length)return;st.i=Math.max(0,Math.min(i||0,S.length-1));st.z=1;
+  var o=document.getElementById('nbBig');if(!o){o=document.createElement('div');o.id='nbBig';
+    o.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b0b0c;display:flex;flex-direction:column;color:#fff;font-family:inherit';
+    o.innerHTML='<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid #2a2a2e">'
+     +'<b id="nbT" style="flex:1;font-size:15px;line-height:1.3"></b>'
+     +'<button id="nbZo" type="button" style="width:44px;height:44px;border-radius:10px;border:1px solid #444;background:#1c1c1f;color:#fff;font-size:22px">−</button>'
+     +'<button id="nbZi" type="button" style="width:44px;height:44px;border-radius:10px;border:1px solid #444;background:#1c1c1f;color:#fff;font-size:22px">+</button>'
+     +'<button id="nbX" type="button" aria-label="Close" style="width:44px;height:44px;border-radius:10px;border:0;background:#d71920;color:#fff;font-size:22px">✕</button></div>'
+     +'<div id="nbS" style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:center;justify-content:center;padding:10px;touch-action:pan-x pan-y pinch-zoom"><img id="nbI" alt="" style="display:block;max-width:none;border-radius:6px;background:#fff"></div>'
+     +'<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:1px solid #2a2a2e">'
+     +'<button id="nbP" type="button" style="flex:1;min-height:46px;border-radius:10px;border:1px solid #444;background:#1c1c1f;color:#fff;font-size:15px"></button>'
+     +'<span id="nbN" dir="ltr" style="min-width:70px;text-align:center;font-size:14px;opacity:.85"></span>'
+     +'<button id="nbNx" type="button" style="flex:1;min-height:46px;border-radius:10px;border:1px solid #444;background:#1c1c1f;color:#fff;font-size:15px"></button></div>';
+    document.body.appendChild(o);
+    o.querySelector('#nbX').onclick=close;o.querySelector('#nbP').onclick=function(){go(-1)};o.querySelector('#nbNx').onclick=function(){go(1)};
+    o.querySelector('#nbZi').onclick=function(){st.z=Math.min(6,st.z*1.5);size()};o.querySelector('#nbZo').onclick=function(){st.z=Math.max(1,st.z/1.5);size()};
+    document.addEventListener('keydown',function(e){var ob=document.getElementById('nbBig');if(!ob||ob.style.display==='none')return;if(e.key==='Escape')close();if(e.key==='ArrowRight')go(ar()?-1:1);if(e.key==='ArrowLeft')go(ar()?1:-1)})}
+  o.style.display='flex';document.documentElement.style.overflow='hidden';draw()}
+function close(){var o=document.getElementById('nbBig');if(o)o.style.display='none';document.documentElement.style.overflow=''}
+function go(d){var S=sheets();st.i=Math.max(0,Math.min(S.length-1,st.i+d));st.z=1;draw()}
+function size(){var im=document.getElementById('nbI'),sc=document.getElementById('nbS');if(!im||!sc)return;var W=sc.clientWidth-20,H=sc.clientHeight-20,r=im.naturalWidth/im.naturalHeight||2,w=Math.min(W,H*r);im.style.width=Math.round(w*st.z)+'px';sc.style.justifyContent=st.z>1?'flex-start':'center';sc.style.alignItems=st.z>1?'flex-start':'center'}
+function draw(){var S=sheets(),s=S[st.i];if(!s){close();return}var A=ar(),c=null;try{c=window.drmNestImg(st.i,2400)}catch(e){}
+  if(!c){var cs=document.querySelectorAll('#nsOut canvas');c=cs[st.i]||cs[0]}if(!c)return;var im=document.getElementById('nbI');im.onload=size;im.src=c.toDataURL('image/png');
+  var L=(document.getElementById('nsL')||{}).value,W=(document.getElementById('nsW')||{}).value,sh=s.same>1?(A?'الألواح 1–'+s.same:'Sheets 1–'+s.same):(A?'اللوح '+s.label:'Sheet '+s.label);
+  document.getElementById('nbT').textContent=sh+(A?' من ':' of ')+s.of+' · '+s.n+(A?' قطعة':' parts')+(s.same>1?(A?' لكل لوح':' each'):'')+' · \u2066'+L+'×'+W+' mm\u2069';
+  document.getElementById('nbN').textContent=(st.i+1)+' / '+S.length;
+  var p=document.getElementById('nbP'),n=document.getElementById('nbNx');p.textContent=A?'→ السابق':'← Previous';n.textContent=A?'التالي ←':'Next →';p.disabled=st.i===0;n.disabled=st.i>=S.length-1;p.style.opacity=p.disabled?.35:1;n.style.opacity=n.disabled?.35:1}
+addEventListener('resize',function(){var o=document.getElementById('nbBig');if(o&&o.style.display!=='none')size()});
+function btn(){var out=document.getElementById('nsOut');if(!out)return;var cv=out.querySelector('canvas');var b=document.getElementById('nbOpen');
+  if(!cv){if(b)b.remove();return}
+  var t=ar()?'🔍 عرض التعشيش على كامل الشاشة':'🔍 View nesting full screen';
+  if(!b||b.parentNode!==out){if(b)b.remove();b=document.createElement('button');b.id='nbOpen';b.type='button';b.className='btn';b.style.cssText='width:100%;margin:8px 0 4px;min-height:46px';b.onclick=function(){open(0)};out.insertBefore(b,cv)}
+  if(b.textContent!==t)b.textContent=t;
+  out.querySelectorAll('canvas').forEach(function(c,i){if(!c._nb){c._nb=1;c.style.cursor='zoom-in';c.addEventListener('click',function(){var all=[].slice.call(document.querySelectorAll('#nsOut canvas'));open(Math.max(0,all.indexOf(c)))})}})}
+setInterval(btn,600);
 })();

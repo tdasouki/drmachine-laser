@@ -174,3 +174,27 @@ function sync(){
 }
 setInterval(setup,700);setup();
 })();
+/* total cutting time visible + report heading */
+(function(){
+function ar(){return document.documentElement.lang==='ar'}
+function fm(m){m=Math.round(m);if(m<1)return ar()?'أقل من دقيقة':'< 1 min';var h=Math.floor(m/60),mm=m%60;return h?(h+' h '+mm+' min'):(mm+' min')}
+function bar(id,after){
+  var e=document.getElementById(id);if(e)return e;var a=document.getElementById(after);if(!a)return null;
+  e=document.createElement('div');e.id=id;e.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;background:#d71920;color:#fff;border-radius:14px;padding:14px 16px;margin:12px 0';
+  a.insertAdjacentElement('afterend',e);return e;
+}
+function tick(){
+  var C=window.CR,N=window.NEST,dt=document.getElementById('dtTime');
+  var ok=C&&C.totMin&&dt&&dt.offsetParent&&document.querySelector('#dtPanel .dtk');
+  ['qTotA','qTotB'].forEach(function(id){var e=document.getElementById(id);if(e&&!ok)e.style.display='none'});
+  if(ok){
+    var sh=N&&N.sheets?N.sheets:0,html='<div style="white-space:nowrap"><div style="font-size:13px;opacity:.9">'+(ar()?'وقت القص الكلي':'Total cutting time')+'</div><div style="font-size:13px;opacity:.9">'+C.Q+(ar()?' قطعة':' parts')+(sh?' · '+sh+(ar()?(sh==1?' لوح':' ألواح'):(sh==1?' sheet':' sheets')):'')+'</div></div><b style="font-size:28px;white-space:nowrap">'+fm(C.totMin)+'</b>';
+    [['qTotA','dtTime'],['qTotB','nsOut']].forEach(function(p){var e=bar(p[0],p[1]);if(e){e.style.display='flex';if(e.innerHTML!==html)e.innerHTML=html}});
+  }
+  var co=document.getElementById('cOut');
+  if(co&&!document.getElementById('rpHead')){var h=document.createElement('div');h.id='rpHead';h.style.cssText='margin:18px 0 8px';co.insertAdjacentElement('beforebegin',h)}
+  var h2=document.getElementById('rpHead');
+  if(h2){var t='<h2 style="margin:0 0 4px;display:flex;align-items:center;gap:10px">'+(ar()?'تقرير الإنتاج':'Production report')+' <span style="background:#3b82c4;color:#fff;border-radius:20px;font-size:12px;padding:3px 10px">PDF</span></h2><p class="note" style="margin:0">'+(ar()?'تقرير لك وللمشغّل: وقت القص، الباراميترات، الرسمة والتعشيش. لإرسال سعر لزبونك استعمل «عرض سعر لزبوني» في الأعلى.':'A report for you and the operator: cutting time, parameters, drawing and nesting. To send a price to your client, use "Quote for my client" above.')+'</p>';if(h2.innerHTML!==t)h2.innerHTML=t}
+}
+setInterval(tick,800);tick();
+})();

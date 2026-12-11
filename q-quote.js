@@ -32,7 +32,7 @@ function job(){
   return {name:name,q:C.Q,w:N.w,h:N.h,mat:sel('cM'),th:($('cT')||{}).value||'',gas:sel('cG'),kw:($('cP')||{}).value||'',
     min:C.totMin,L:C.L*C.Q,H:C.H*C.Q,sheets:N.sheets,per:N.per,use:N.useAll,SL:num('nsL')||3000,SW:num('nsW')||1500};
 }
-function fmtMin(m){m=Math.round(m);return m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'}
+function fmtMin(m){var A=AR();if(m<1)return Math.round(m*60)+(A?' ثانية':' s');var h=Math.floor(m/60),mm=(m-h*60).toFixed(1);if(mm==='60.0'){h++;mm='0.0'}return (h?h+(A?' ساعة ':' h '):'')+mm+(A?' دقيقة':' min')}
 function pct(u){return (u<1?u.toFixed(2):u<10?u.toFixed(1):u.toFixed(0))+'%'}
 function money(v){return '$'+(Math.round(v*100)/100).toFixed(2)}
 function calc(j){
@@ -177,7 +177,7 @@ setInterval(setup,700);setup();
 /* total cutting time visible + report heading */
 (function(){
 function ar(){return document.documentElement.lang==='ar'}
-function fm(m){m=Math.round(m);if(m<1)return ar()?'أقل من دقيقة':'< 1 min';var h=Math.floor(m/60),mm=m%60;return h?(h+' h '+mm+' min'):(mm+' min')}
+function fm(m){var A=ar();if(m<1)return Math.round(m*60)+(A?' ثانية':' s');var h=Math.floor(m/60),mm=(m-h*60).toFixed(1);if(mm==='60.0'){h++;mm='0.0'}return (h?h+(A?' ساعة ':' h '):'')+mm+(A?' دقيقة':' min')}
 function bar(id,after){
   var e=document.getElementById(id);if(e)return e;var a=document.getElementById(after);if(!a)return null;
   e=document.createElement('div');e.id=id;e.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;background:#d71920;color:#fff;border-radius:14px;padding:14px 16px;margin:12px 0';
@@ -188,7 +188,7 @@ function tick(){
   var ok=C&&C.totMin&&dt&&dt.offsetParent&&document.querySelector('#dtPanel .dtk');
   ['qTotA','qTotB'].forEach(function(id){var e=document.getElementById(id);if(e&&!ok)e.style.display='none'});
   if(ok){
-    var sh=N&&N.sheets?N.sheets:0,html='<div style="white-space:nowrap"><div style="font-size:13px;opacity:.9">'+(ar()?'وقت القص الكلي':'Total cutting time')+'</div><div style="font-size:13px;opacity:.9">'+C.Q+(ar()?' قطعة':' parts')+(sh?' · '+sh+(ar()?(sh==1?' لوح':' ألواح'):(sh==1?' sheet':' sheets')):'')+'</div></div><b style="font-size:28px;white-space:nowrap">'+fm(C.totMin)+'</b>';
+    var sh=N&&N.sheets?N.sheets:0,html='<div style="white-space:nowrap"><div style="font-size:13px;opacity:.9">'+(ar()?'وقت القص الكلي':'Total cutting time')+'</div><div style="font-size:13px;opacity:.9">'+C.Q+(ar()?' قطعة':(C.Q==1?' part':' parts'))+(sh?' · '+sh+(ar()?(sh==1?' لوح':' ألواح'):(sh==1?' sheet':' sheets')):'')+'</div></div><b style="font-size:28px;white-space:nowrap">'+fm(C.totMin)+'</b>';
     [['qTotA','dtTime'],['qTotB','nsOut']].forEach(function(p){var e=bar(p[0],p[1]);if(e){e.style.display='flex';if(e.innerHTML!==html)e.innerHTML=html}});
   }
   var co=document.getElementById('cOut');

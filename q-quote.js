@@ -189,7 +189,13 @@ function tick(){
   ['qTotA','qTotB'].forEach(function(id){var e=document.getElementById(id);if(e&&!ok)e.style.display='none'});
   if(ok){
     var sh=N&&N.sheets?N.sheets:0,html='<div style="white-space:nowrap"><div style="font-size:13px;opacity:.9">'+(ar()?'وقت القص الكلي':'Total cutting time')+'</div><div style="font-size:13px;opacity:.9">'+C.Q+(ar()?' قطعة':(C.Q==1?' part':' parts'))+(sh?' · '+sh+(ar()?(sh==1?' لوح':' ألواح'):(sh==1?' sheet':' sheets')):'')+'</div></div><b style="font-size:28px;white-space:nowrap">'+fm(C.totMin)+'</b>';
-    [['qTotA','dtTime'],['qTotB','nsOut']].forEach(function(p){var e=bar(p[0],p[1]);if(e){e.style.display='flex';if(e.innerHTML!==html)e.innerHTML=html}});
+    var plain=(C.partMin||0)*C.Q,save=plain-C.totMin,ce=save>0.004;
+    var mk=function(min,extra){return '<div style="white-space:nowrap"><div style="font-size:13px;opacity:.9">'+(ar()?'وقت القص الكلي':'Total cutting time')+'</div><div style="font-size:13px;opacity:.9">'+C.Q+(ar()?' قطعة':(C.Q==1?' part':' parts'))+(sh?' · '+sh+(ar()?(sh==1?' لوح':' ألواح'):(sh==1?' sheet':' sheets')):'')+'</div>'+(extra?'<div style="font-size:12px;opacity:.95;margin-top:2px">'+extra+'</div>':'')+'</div><b style="font-size:28px;white-space:nowrap">'+fm(min)+'</b>'};
+    var hA=mk(plain,''),hB=mk(C.totMin,ce?(ar()?'مع القص بالحافة المشتركة: توفير '+fm(save):'With co-edge: saves '+fm(save)):'');
+    var eA=bar('qTotA','dtTime'),eB=bar('qTotB','nsOut');
+    if(eA){eA.style.display='flex';if(eA.innerHTML!==hA)eA.innerHTML=hA}
+    if(eB){eB.style.display='flex';if(eB.innerHTML!==hB)eB.innerHTML=hB}
+    [].forEach.call(document.querySelectorAll('#dtTime table > tr'),function(r){if(r.style.display!=='none')r.style.display='none'});
   }
   var co=document.getElementById('cOut');
   if(co&&!document.getElementById('rpHead')){var h=document.createElement('div');h.id='rpHead';h.style.cssText='margin:18px 0 8px';co.insertAdjacentElement('beforebegin',h)}

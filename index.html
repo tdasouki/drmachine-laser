@@ -1058,6 +1058,26 @@ window.drmNestSheets=function(){const N=window.NEST;if(!N||!N.per)return [];
   else{out.push({pl:N.place,n:N.per,label:1,of:N.sheets,same:N.sheets-1});out.push({pl:N.place,n:N.last,label:N.sheets,of:N.sheets,same:1})}return out};
 window.drmNestImg=function(i,maxW){const S=window.drmNestSheets()[i];if(!S)return null;const N=window.NEST,k=maxW/NS.L,c=document.createElement('canvas');c.width=Math.round(NS.L*k)+4;c.height=Math.round(NS.W*k)+4;
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);nestPaint(x,{...N,place:S.pl},S.n,k,2,2,'#d71920');return c};
+/* DXF export: every sheet (all in one file, or one file per sheet) */
+function mxPhys(N){if(!N||!N.per)return [];if(N.mixed)return N.list.map(pl=>({pl,n:pl.length}));const o=[];for(let i=0;i<N.sheets;i++)o.push({pl:N.place,n:i===N.sheets-1?N.last:Math.min(N.per,N.Q)});return o}
+function mxDxf(S){const N=window.NEST,out=[],f=v=>String(Math.round(v*1000)/1000),L=NS.L,H=NS.W,G=200,per=4,cols=Math.min(per,S.length),rows=Math.ceil(S.length/per);
+  const add=(...a)=>{for(let i=0;i<a.length;i+=2)out.push(String(a[i]),String(a[i+1]))};
+  add(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,4,9,'$EXTMIN',10,0,20,f(-(rows-1)*(H+G)),30,0,9,'$EXTMAX',10,f(cols*L+(cols-1)*G),20,f(H),30,0,0,'ENDSEC');
+  add(0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',70,1,0,'LAYER',2,'0',70,0,62,7,6,'CONTINUOUS',0,'ENDTAB',0,'ENDSEC');add(0,'SECTION',2,'ENTITIES');
+  S.forEach((sh,k)=>{const ox=(k%per)*(L+G),oy=-Math.floor(k/per)*(H+G);
+    sh.pl.slice(0,sh.n).forEach(p=>nsPartPaths(N,p).forEach(c=>{let P=c.pts;if(c.closed&&P.length>2){const a=P[0],b=P[P.length-1];if(Math.hypot(a[0]-b[0],a[1]-b[1])<0.01)P=P.slice(0,-1)}
+      add(0,'POLYLINE',8,'0',66,1,70,c.closed?1:0,10,0,20,0,30,0);P.forEach(q=>add(0,'VERTEX',8,'0',10,f(ox+q[0]),20,f(oy+H-q[1]),30,0));add(0,'SEQEND',8,'0')}))});
+  add(0,'ENDSEC',0,'EOF');return new Blob([out.join('\r\n')+'\r\n'],{type:'application/dxf'})}
+var _mxNR2=nestRun;nestRun=function(){_mxNR2.apply(this,arguments);try{const N=window.NEST,b=$('nsDxf');if(!N||!N.per||!b)return;const ar=mxAr(),S=mxPhys(N),n=S.length,base=nsFileName('dxf').replace(/\.dxf$/,'');
+  b.textContent=n>1?(ar?'تصدير DXF لكل الألواح ('+n+') في ملف واحد':'Export DXF – all '+n+' sheets in one file'):(ar?'تصدير DXF لبرنامج CypCut':'Export DXF for CypCut');
+  b.onclick=async()=>{try{await nsGive(mxDxf(S),base+(n>1?'-all-'+n+'-sheets':'')+'.dxf')}catch(e){$('nsXMsg').textContent=ar?'تعذّر إنشاء DXF.':'Could not make the DXF.'}};
+  let b2=$('nsDxf2');if(n>1){if(!b2){b2=document.createElement('button');b2.id='nsDxf2';b2.type='button';b2.className='btn';b.after(b2)}
+    b2.textContent=ar?'DXF ملف لكل لوح ('+n+' ملفات)':'DXF – one file per sheet ('+n+' files)';
+    b2.onclick=async()=>{const m=$('nsXMsg');try{const files=S.map((s,i)=>new File([mxDxf([s])],base+'-sheet-'+(i+1)+'-of-'+n+'.dxf',{type:'application/dxf'}));
+      if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:base});if(m)m.textContent='';return}catch(e){if(e&&e.name==='AbortError')return}}
+      for(let i=0;i<files.length;i++){await nsGive(files[i],files[i].name);if(i<files.length-1)await new Promise(r=>setTimeout(r,700))}if(m)m.textContent=(ar?'تم حفظ ':'Saved ')+n+(ar?' ملفات':' files')}catch(e){if(m)m.textContent=ar?'تعذّر إنشاء DXF.':'Could not make the DXF.'}}}
+  else if(b2)b2.remove();
+  const nt=b.parentNode&&b.parentNode.querySelector('p.note');if(nt&&n>1)nt.textContent=ar?'ملف DXF بالمليمتر، القطع فقط. «كل الألواح في ملف واحد»: الألواح بجانب بعض (4 في الصف، 200 مم بينها) واللوح 1 زاويته عند 0,0. أو صدّر ملفاً لكل لوح.':'DXF in mm, parts only. "All sheets in one file": sheets side by side (4 per row, 200 mm apart), sheet 1 corner at 0,0. Or export one file per sheet.'}catch(e){}};
 
 }</script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}))</script>

@@ -21,14 +21,14 @@ var TX={
 };
 function T(k){return TX[k][AR()?1:0]}
 function QON(){try{return localStorage.getItem('drm-qon')==='1'}catch(e){return false}}
-function NON(){try{return localStorage.getItem('drm-nest')==='1'}catch(e){return false}}
+function NON(){try{return localStorage.getItem('drm-nestOn')==='1'}catch(e){return false}}
 var PAY=[['100% cash on delivery.','100% نقداً عند التسليم.'],['50% advance, balance on delivery.','50% دفعة مسبقة، والباقي عند التسليم.'],['100% advance before cutting.','100% دفعة مسبقة قبل القص.'],['30% advance, balance on delivery.','30% دفعة مسبقة، والباقي عند التسليم.'],['Payment within 7 days after delivery.','الدفع خلال 7 أيام بعد التسليم.'],['Payment within 30 days after delivery.','الدفع خلال 30 يوماً بعد التسليم.'],['Payment by bank transfer, Whish or OMT.','الدفع بتحويل مصرفي أو Whish أو OMT.']];
 function co(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
 function saveCo(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function num(id){var v=parseFloat(String(($(id)||{}).value||'').replace(',','.'));return isFinite(v)?v:0}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function job(){
-  var N=window.NEST||window._drmNestKeep,C=window.CR;if(!N||!C||!C.Q||!N.sheets)return null;
+  var N=window._drmNestReal||window.NEST,C=window.CR;if(!C||!C.Q)return null;if(NON()&&(!N||!N.sheets))return null;if(!N){var m0=document.querySelector('#dtPanel .dtk');N={w:0,h:0,sheets:0,per:0,useAll:0};var sz=m0&&m0.innerText.match(/([\d.]+)\s*×\s*([\d.]+)\s*mm/);if(sz){N.w=+sz[1];N.h=+sz[2]}}
   var f=document.querySelector('#dtPanel .dtk b');var name=f?f.innerText.replace(/\.(dxf|pdf)$/i,''):'Part';
   var sel=function(i){var e=$(i);return e&&e.selectedOptions[0]?e.selectedOptions[0].text:''};
   return {name:name,q:C.Q,w:N.w,h:N.h,mat:sel('cM'),th:($('cT')||{}).value||'',gas:sel('cG'),kw:($('cP')||{}).value||'',
@@ -197,7 +197,7 @@ function tick(){
     var hA='<div style="white-space:nowrap"><div style="font-size:13px;opacity:.9">'+(ar()?'وقت قص القطعة الواحدة':'Cutting time for 1 part')+'</div><div style="font-size:13px;opacity:.9">'+(ar()?'الوقت الكلي لكل القطع في الأسفل':'Total for all parts: see below')+'</div></div><b style="font-size:28px;white-space:nowrap">'+fm(C.partMin||0)+'</b>',hB=mk(C.totMin,ce?(ar()?'مع القص بالحافة المشتركة: توفير '+fm(save):'With co-edge: saves '+fm(save)):'');
     var eA=bar('qTotA','dtTime'),eB=bar('qTotB','nsOut');
     if(eA){eA.style.display='flex';if(eA.innerHTML!==hA)eA.innerHTML=hA}
-    var on=localStorage.getItem('drm-nest')==='1',nf=document.querySelector('#dtRes .nest .nsf');
+    var on=localStorage.getItem('drm-nestOn')==='1',nf=document.querySelector('#dtRes .nest .nsf');
     if(eB){eB.style.display=on?'flex':'none';if(eB.innerHTML!==hB)eB.innerHTML=hB}
     var eC=document.getElementById('qTotC');if(!eC&&nf){eC=document.createElement('div');eC.id='qTotC';eC.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;background:#d71920;color:#fff;border-radius:14px;padding:14px 16px;margin:12px 0';nf.insertAdjacentElement('afterend',eC)}
     if(eC){var sh0=sh;sh=0;var hC=mk(plain,'');sh=sh0;eC.style.display=on?'none':'flex';if(eC.innerHTML!==hC)eC.innerHTML=hC}
@@ -214,7 +214,7 @@ setInterval(tick,800);tick();
 /* nesting on/off switch */
 (function(){
 function ar(){return document.documentElement.lang==='ar'}
-function on(){try{return localStorage.getItem('drm-nest')==='1'}catch(e){return false}}
+function on(){try{return localStorage.getItem('drm-nestOn')==='1'}catch(e){return false}}
 function apply(){
   var box=document.querySelector('#dtRes .nest');if(!box)return;
   var h3=box.querySelector('h3'),sw=document.getElementById('nsOn');
@@ -222,7 +222,7 @@ function apply(){
     var l=document.createElement('label');l.id='nsOnL';l.style.cssText='display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 12px;cursor:pointer;font-size:15px';
     l.innerHTML='<input type="checkbox" id="nsOn" style="width:22px;height:22px;accent-color:#d71920;flex:none"><span id="nsOnT"></span>';
     h3.insertAdjacentElement('afterend',l);sw=document.getElementById('nsOn');
-    sw.addEventListener('change',function(){try{localStorage.setItem('drm-nest',sw.checked?'1':'0')}catch(e){}
+    sw.addEventListener('change',function(){try{localStorage.setItem('drm-nestOn',sw.checked?'1':'0')}catch(e){}
       if(!sw.checked){var ce=document.getElementById('nsCE');if(ce&&ce.checked){ce.checked=false;ce.dispatchEvent(new Event('change',{bubbles:true}));ce.dispatchEvent(new Event('input',{bubbles:true}))}}
       apply()});
   }
@@ -242,9 +242,20 @@ setInterval(apply,600);apply();
 (function(){
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('#cPdf,#cPdfSh');if(!b)return;
-  var on=false;try{on=localStorage.getItem('drm-nest')==='1'}catch(x){}
+  var on=false;try{on=localStorage.getItem('drm-nestOn')==='1'}catch(x){}
   if(on||!window.NEST)return;
   window._drmNestKeep=window.NEST;window.NEST=null;
   setTimeout(function(){if(window.NEST==null)window.NEST=window._drmNestKeep},10000);
 },true);
+})();
+
+/* when nesting is off, the whole app (times, report) works as if there is no nest */
+(function(){
+var real=window.NEST;
+function off(){try{return localStorage.getItem('drm-nestOn')!=='1'}catch(e){return true}}
+try{Object.defineProperty(window,'NEST',{configurable:true,get:function(){return off()?null:real},set:function(v){real=v}});
+Object.defineProperty(window,'_drmNestReal',{configurable:true,get:function(){return real}})}catch(e){}
+var last=off();
+setInterval(function(){var o=off();if(o!==last){last=o;var q=document.getElementById('nsQ');if(q){q.dispatchEvent(new Event('input',{bubbles:true}));q.dispatchEvent(new Event('change',{bubbles:true}))}
+  var c=document.getElementById('cQ');if(c){c.dispatchEvent(new Event('input',{bubbles:true}))}}},400);
 })();

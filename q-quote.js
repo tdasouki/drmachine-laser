@@ -32,7 +32,7 @@ function job(){
   var f=document.querySelector('#dtPanel .dtk b');var name=f?f.innerText.replace(/\.(dxf|pdf)$/i,''):'Part';
   var sel=function(i){var e=$(i);return e&&e.selectedOptions[0]?e.selectedOptions[0].text:''};
   return {name:name,q:C.Q,w:N.w,h:N.h,mat:sel('cM'),th:($('cT')||{}).value||'',gas:sel('cG'),kw:($('cP')||{}).value||'',
-    nest:NON(),min:NON()?C.totMin:(C.partMin||0)*C.Q,L:C.L*C.Q,H:C.H*C.Q,sheets:N.sheets,per:N.per,use:N.useAll,SL:num('nsL')||3000,SW:num('nsW')||1500};
+    nest:NON(),min:NON()?C.totMin:(C.partMin||0)*C.Q,L:C.L*C.Q,H:Math.round(C.H*C.Q),sheets:N.sheets,per:N.per,use:N.useAll,SL:num('nsL')||3000,SW:num('nsW')||1500};
 }
 function fmtMin(m){var A=AR();if(m<1)return Math.round(m*60)+(A?' ثانية':' s');var h=Math.floor(m/60),mm=(m-h*60).toFixed(1);if(mm==='60.0'){h++;mm='0.0'}return (h?h+(A?' ساعة ':' h '):'')+mm+(A?' دقيقة':' min')}
 function pct(u){return (u<1?u.toFixed(2):u<10?u.toFixed(1):u.toFixed(0))+'%'}

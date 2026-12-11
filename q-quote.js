@@ -9,7 +9,7 @@ var TX={
  cl:['Client name','اسم الزبون'],mode:['Price as','طريقة التسعير'],job:['Per job','للشغلة'],part:['Per part','للقطعة'],min:['Per minute','للدقيقة'],
  mat:['Material ($)','المادة ($)'],cut:['Cutting ($)','القص ($)'],ppart:['Price per part ($)','سعر القطعة ($)'],pmin:['Price per cutting minute ($)','سعر دقيقة القص ($)'],
  ext:['Bending / extra ($)','ثني / إضافات ($)'],vat:['VAT %','الضريبة %'],val:['Valid for (days)','صالح لمدة (أيام)'],
- terms:['Terms','الشروط'],termsD:['50% advance, balance on delivery.','50% دفعة مسبقة، والباقي عند التسليم.'],
+ terms:['Terms (you can type your own)','الشروط (يمكنك كتابة شروطك)'],termsP:['Terms','الشروط'],pay:['Payment terms','شروط الدفع'],payc:['Choose…','اختر…'],termsD:['50% advance, balance on delivery.','50% دفعة مسبقة، والباقي عند التسليم.'],
  tot:['Total incl. VAT','المجموع مع الضريبة'],pp:['per part','للقطعة'],
  pdf:['Create quote PDF','إنشاء عرض السعر PDF'],wa:['Send on WhatsApp','أرسل على واتساب'],
  QUOTE:['QUOTE','عرض سعر'],no:['No.','رقم'],date:['Date','التاريخ'],until:['Valid until','صالح حتى'],for:['Quote for','عرض سعر لـ'],jobL:['Job','الشغلة'],
@@ -20,6 +20,7 @@ var TX={
  wait:['Making the PDF…','جارٍ إنشاء الملف…'],done:['Quote saved.','تم حفظ عرض السعر.'],err:['Could not make the PDF. Try again.','تعذّر إنشاء الملف. حاول مجدداً.'],noco:['Type your company name first.','اكتب اسم شركتك أولاً.']
 };
 function T(k){return TX[k][AR()?1:0]}
+var PAY=[['100% cash on delivery.','100% نقداً عند التسليم.'],['50% advance, balance on delivery.','50% دفعة مسبقة، والباقي عند التسليم.'],['100% advance before cutting.','100% دفعة مسبقة قبل القص.'],['30% advance, balance on delivery.','30% دفعة مسبقة، والباقي عند التسليم.'],['Payment within 7 days after delivery.','الدفع خلال 7 أيام بعد التسليم.'],['Payment within 30 days after delivery.','الدفع خلال 30 يوماً بعد التسليم.'],['Payment by bank transfer, Whish or OMT.','الدفع بتحويل مصرفي أو Whish أو OMT.']];
 function co(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
 function saveCo(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function num(id){var v=parseFloat(String(($(id)||{}).value||'').replace(',','.'));return isFinite(v)?v:0}
@@ -60,13 +61,14 @@ function build(){
    +'<span id="qPartF" hidden>'+L('mat','qMat2','','0','decimal')+L('ppart','qPP',c.pp||'','0','decimal')+'</span>'
    +'<span id="qMinF" hidden>'+L('mat','qMat3','','0','decimal')+L('pmin','qPM',c.pm||'','0','decimal')+'</span>'
    +L('ext','qExt','','0','decimal')+L('vat','qVat',c.v!=null?c.v:'11','','decimal')+L('val','qVal',c.d||'7','','numeric')
-   +'<label>'+T('terms')+'<textarea id="qTerms" rows="2" style="min-height:44px">'+esc(c.t!=null?c.t:T('termsD'))+'</textarea></label></div>'
+   +'<label>'+T('pay')+'<select id="qPay" style="min-height:44px"><option value="">'+T('payc')+'</option>'+PAY.map(function(p,i){return '<option value="'+i+'">'+p[AR()?1:0]+'</option>'}).join('')+'</select></label>'+'<label>'+T('terms')+'<textarea id="qTerms" rows="2" style="min-height:44px">'+esc(c.t!=null?c.t:T('termsD'))+'</textarea></label></div>'
    +'<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><span class="note" id="qPPt"></span><b id="qTot" style="font-size:26px"></b></div>'
    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn fill" id="qPdf" type="button">'+T('pdf')+'</button><button class="btn" id="qWa" type="button">'+T('wa')+'</button></div><div id="qMsg" class="note" style="margin-top:8px"></div></div>';
   // keep the 3 material inputs in sync
   ['qMat','qMat2','qMat3'].forEach(function(id){$(id).addEventListener('input',function(e){['qMat','qMat2','qMat3'].forEach(function(o){if(o!==id)$(o).value=e.target.value});upd()})});
   $('qMode').onclick=function(e){var b=e.target.closest('.chip');if(!b)return;[].forEach.call(this.children,function(x){x.classList.toggle('on',x===b)});$('qJobF').hidden=b.dataset.m!=='job';$('qPartF').hidden=b.dataset.m!=='part';$('qMinF').hidden=b.dataset.m!=='min';upd()};
   body.addEventListener('input',upd);
+  $('qPay').onchange=function(){var i=this.value;if(i==='')return;var tx=PAY[+i][AR()?1:0],ta=$('qTerms');var add=$('qVal').value?(AR()?' صالح لمدة '+$('qVal').value+' أيام.':' Prices valid for '+$('qVal').value+' days.'):'';ta.value=tx+add;upd();this.value=''};
   $('qLogo').onclick=$('qLogoB').onclick=function(){$('qLogoIn').click()};$('qLogoX').onclick=function(){var o=co();delete o.logo;saveCo(o);$('qLogoIn').value='';logo()};
   $('qLogoIn').onchange=function(e){var f=e.target.files[0];if(!f)return;var img=new Image(),r=new FileReader();r.onload=function(){img.onload=function(){var cv=document.createElement('canvas'),s=Math.min(1,240/Math.max(img.width,img.height));cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);var o=co();o.logo=cv.toDataURL('image/png');saveCo(o);logo()};img.src=r.result};r.readAsDataURL(f)};
   $('qPdf').onclick=function(){make(false)};$('qWa').onclick=function(){make(true)};
@@ -122,7 +124,7 @@ function page(j,r,c,img,dimg){
   if(ar)tx=M+440;
   line(T('sub'),money(r.sub));y+=40;line(T('vatR')+' '+r.vat+'%',money(r.v));y+=22;g.fillStyle=BL;g.fillRect(ar?M:W-M-440,y,440,4);y+=48;line(T('total'),money(r.tot),1);y+=36;t(T('ppR')+' '+money(r.pp),W-M,y,18,0,'#777','r');
   // terms + signatures
-  y+=70;if(c.t){t(T('terms')+':',M,y,19,1,'#444');var words=c.t.split(' '),ln='',yy=y;F(19,0);words.forEach(function(w){var test=ln?ln+' '+w:w;if(g.measureText(test).width>W-2*M-140){t(ln,M+110,yy,19,0,'#555');ln=w;yy+=28}else ln=test});t(ln,M+110,yy,19,0,'#555');y=yy}
+  y+=70;if(c.t){t(T('termsP')+':',M,y,19,1,'#444');var words=c.t.split(' '),ln='',yy=y;F(19,0);words.forEach(function(w){var test=ln?ln+' '+w:w;if(g.measureText(test).width>W-2*M-140){t(ln,M+110,yy,19,0,'#555');ln=w;yy+=28}else ln=test});t(ln,M+110,yy,19,0,'#555');y=yy}
   y+=120;g.fillStyle='#aaa';g.fillRect(M,y,360,2);g.fillRect(W-M-360,y,360,2);t(T('prep'),M,y+30,18,0,'#777');t(T('appr'),W-M,y+30,18,0,'#777','r');
   g.fillStyle='#eee';g.fillRect(M,H-80,W-2*M,2);t(c.n,M,H-48,15,0,'#9aa0a7');t(T('made'),W-M,H-48,15,0,'#9aa0a7','r');
   return cv;

@@ -49,13 +49,18 @@
      "accept": [
       ".dxf",
       ".pdf",
+      ".dwg",
       "application/pdf",
       "application/dxf",
       "image/vnd.dxf",
       "image/x-dxf",
       "application/x-dxf",
       "application/octet-stream",
-      "text/plain"
+      "text/plain",
+      "image/vnd.dwg",
+      "image/x-dwg",
+      "application/acad",
+      "application/x-dwg"
      ]
     }
    ]

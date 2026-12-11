@@ -259,3 +259,80 @@ var last=off();
 setInterval(function(){var o=off();if(o!==last){last=o;var q=document.getElementById('nsQ');if(q){q.dispatchEvent(new Event('input',{bubbles:true}));q.dispatchEvent(new Event('change',{bubbles:true}))}
   var c=document.getElementById('cQ');if(c){c.dispatchEvent(new Event('input',{bubbles:true}))}}},400);
 })();
+
+/* DWG drawings: turn DWG into DXF in the phone (free LibreDWG reader, loaded only when a DWG is opened) */
+(function(){
+var VER='0.9.11',BASES=['https://cdn.jsdelivr.net/npm/@mlightcad/libredwg-web@'+VER+'/wasm/','https://unpkg.com/@mlightcad/libredwg-web@'+VER+'/wasm/'];
+var modP=null;
+function ar(){return document.documentElement.lang==='ar'}
+function getMod(){
+  if(!modP){modP=(async function(){var err;for(var i=0;i<BASES.length;i++){var b=BASES[i];try{var m=await import(b+'libredwg-web.js');return await m.default({locateFile:function(p){return b+p}})}catch(e){err=e}}throw err||new Error('dwg')})();
+    modP.catch(function(){modP=null})}
+  return modP}
+async function isDwg(f){
+  if(/\.dwg$/i.test(f.name||''))return true;
+  try{var h=new TextDecoder().decode(await f.slice(0,6).arrayBuffer());return /^AC1\d{3}$/.test(h)}catch(e){return false}}
+function msg(html){var r=document.getElementById('dtRes');if(r)r.innerHTML=html}
+function failMsg(){
+  msg('<p class="note" style="color:#ff8a80">'+(ar()
+   ?'تعذّر فتح ملف DWG هذا. احفظ الرسمة بصيغة DXF (في AutoCAD أو CypCut: حفظ باسم ← DXF) ثم أضفها من جديد.'
+   :'Could not open this DWG file. Please save the drawing as DXF (in AutoCAD or CypCut: Save As → DXF) and add it again.')+'</p>')}
+async function dwgToDxf(f){
+  var mod=await getMod();
+  var buf=new Uint8Array(await f.arrayBuffer());
+  var inN='drm_in.dwg',outN='drm_out.dxf';
+  try{
+    mod.FS.writeFile(inN,buf);
+    var code=mod.dwg_write_dxf(inN,outN);
+    var ok=mod.FS.analyzePath(outN,false).exists;
+    if(!ok)throw new Error('dwg '+code);
+    var out=mod.FS.readFile(outN);
+    if(!out||out.length<200||(code&128))throw new Error('dwg '+code);
+    return out;
+  }finally{try{mod.FS.unlink(inN)}catch(e){}try{mod.FS.unlink(outN)}catch(e){}}}
+var busy=false;
+function feed(bytes,name){
+  var inp=document.getElementById('dtIn');if(!inp)return;
+  var dt=new DataTransfer();dt.items.add(new File([bytes],name,{type:'application/dxf'}));
+  inp.files=dt.files;inp._drmDxf=true;inp.dispatchEvent(new Event('change',{bubbles:true}));inp._drmDxf=false;
+  var n=0,t=setInterval(function(){var r=document.getElementById('dtRes');var s=r?r.innerText||'':'';
+    if(/Could not read|تعذّر|تعذر/.test(s)){clearInterval(t);failMsg()}else if(++n>20)clearInterval(t)},150)}
+async function openDwg(f){
+  if(busy)return;busy=true;
+  msg('<p class="note">'+(ar()?'جارٍ فتح رسمة DWG… (أول مرة تحتاج إنترنت وتأخذ بضع ثوانٍ)':'Opening DWG drawing… (the first time needs internet and takes a few seconds)')+'</p>');
+  try{var dxf=await dwgToDxf(f);var name=(f.name&&f.name!=='drawing')?f.name:'drawing.dwg';feed(dxf,name)}
+  catch(e){failMsg()}
+  finally{busy=false}}
+document.addEventListener('change',function(e){
+  var inp=e.target;if(!inp||inp.id!=='dtIn'||inp._drmDxf)return;
+  var f=inp.files&&inp.files[0];if(!f)return;
+  if(/\.dwg$/i.test(f.name||'')){e.stopImmediatePropagation();e.preventDefault();openDwg(f);return}
+},true);
+/* DWG shared from WhatsApp (Android app) */
+(async function(){try{
+  if(!('caches' in window))return;
+  var c=await caches.open('drm-share'),r=await c.match('shared-file');if(!r)return;
+  var blob=await r.clone().blob(),name=decodeURIComponent(r.headers.get('x-name')||'drawing');
+  var f=new File([blob],name);if(!(await isDwg(f)))return;
+  await c.delete('shared-file');
+  if(/[?&]shared=1/.test(location.search))history.replaceState(null,'',location.pathname+'#calc');
+  var go=function(){location.hash='#calc';openDwg(f);setTimeout(function(){var x=document.getElementById('dtRes');if(x)x.scrollIntoView({behavior:'smooth',block:'center'})},400)};
+  if(document.readyState==='complete')go();else addEventListener('load',function(){setTimeout(go,300)});
+}catch(e){}})();
+/* button text and file types */
+function ui(){
+  var inp=document.getElementById('dtIn');
+  if(inp&&inp.accept.indexOf('.dwg')<0)inp.accept='.dxf,.dwg,.pdf,application/pdf,image/vnd.dxf,application/dxf,image/vnd.dwg,image/x-dwg,application/acad,application/x-dwg';
+  var lb=document.querySelector('label[for=dtIn]');
+  if(lb){var t=lb.textContent;
+    if(t.indexOf('DWG')<0){
+      if(/DXF or PDF/.test(t))lb.textContent=t.replace('DXF or PDF','DXF, DWG or PDF');
+      else if(/DXF أو PDF/.test(t))lb.textContent=t.replace('DXF أو PDF','DXF أو DWG أو PDF');}}
+  var nt=inp&&inp.nextElementSibling;
+  if(nt&&nt.classList.contains('note')){var s=nt.textContent;
+    if(s.indexOf('DWG')<0){
+      if(/DXF or PDF/.test(s))nt.textContent=s.replace('DXF or PDF','DXF, DWG or PDF');
+      else if(/DXF أو PDF/.test(s))nt.textContent=s.replace('DXF أو PDF','DXF أو DWG أو PDF');}}
+}
+setInterval(ui,700);ui();
+})();

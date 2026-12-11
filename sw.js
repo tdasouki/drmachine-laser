@@ -1,7 +1,7 @@
-const C='drm-laser-v77';
-const SHELL=['./','index.html','manifest.json','icon-192-v2.png','icon-512-v2.png','icon-maskable-512-v2.png','apple-touch-icon-v2.png','q-quote.js?v=11'];
+const C='drm-laser-v78';
+const SHELL=['./','index.html','manifest.json','icon-192-v2.png','icon-512-v2.png','icon-maskable-512-v2.png','apple-touch-icon-v2.png','q-quote.js?v=12'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(SHELL.map(u=>fetch(u,{cache:'reload'}).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=='drm-share').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=='drm-share'&&k!=='drm-dwg').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const skip=u=>u.includes('script.google')||u.includes('googleusercontent')||u.includes('pdf.worker')||u.includes('drive.google');
 const fresh=(req,u)=>req.mode==='navigate'||(new URL(u).origin===location.origin&&/(\/|\.html|\.json|\.png|\.webmanifest)(\?.*)?$/.test(new URL(u).pathname+new URL(u).search));
 self.addEventListener('fetch',e=>{const req=e.request,u=req.url;
@@ -9,6 +9,8 @@ if(req.method==='POST'&&new URL(u).pathname.endsWith('/share-target')){ // file 
 e.respondWith((async()=>{try{const fd=await req.formData();const f=fd.getAll('file').find(x=>x&&x.size);if(f){const c=await caches.open('drm-share');await c.put('shared-file',new Response(f,{headers:{'content-type':f.type||'application/octet-stream','x-name':encodeURIComponent(f.name||'drawing')}}))}}catch(err){}
 return Response.redirect(new URL('./?shared=1#calc',self.registration.scope).href,303)})());return}
 if(req.method!=='GET'||skip(u))return;
+if(u.includes('libredwg-web')){ // DWG reader: download once, keep across app updates
+e.respondWith(caches.open('drm-dwg').then(c=>c.match(req).then(h=>h||fetch(req).then(r=>{if(r&&r.ok)c.put(req,r.clone());return r}))));return}
   if(fresh(req,u)){ // network first: always the newest app, icons and settings; cache only when offline
     e.respondWith(fetch(req,{cache:'no-cache'}).then(r=>{if(r&&r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(req,cp))}return r}).catch(()=>caches.match(req).then(h=>h||caches.match('index.html'))));return}
   e.respondWith(caches.match(req).then(hit=>{const net=fetch(req).then(r=>{if(r&&(r.ok||r.type==='opaque')){const cp=r.clone();caches.open(C).then(c=>c.put(req,cp))}return r}).catch(()=>hit);return hit||net}))});

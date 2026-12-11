@@ -177,7 +177,7 @@ setInterval(setup,700);setup();
 /* total cutting time visible + report heading */
 (function(){
 function ar(){return document.documentElement.lang==='ar'}
-function fm(m){var A=ar();if(m<1)return Math.round(m*60)+(A?' ثانية':' s');var h=Math.floor(m/60),mm=(m-h*60).toFixed(1);if(mm==='60.0'){h++;mm='0.0'}return (h?h+(A?' ساعة ':' h '):'')+mm+(A?' دقيقة':' min')}
+function fm(m){var A=ar();if(m<1)return (m*60).toFixed(1).replace(/\.0$/,'')+(A?' ثانية':' s');var h=Math.floor(m/60),mm=(m-h*60).toFixed(1);if(mm==='60.0'){h++;mm='0.0'}return (h?h+(A?' ساعة ':' h '):'')+mm+(A?' دقيقة':' min')}
 function bar(id,after){
   var e=document.getElementById(id);if(e)return e;var a=document.getElementById(after);if(!a)return null;
   e=document.createElement('div');e.id=id;e.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;background:#d71920;color:#fff;border-radius:14px;padding:14px 16px;margin:12px 0';
@@ -191,7 +191,7 @@ function tick(){
     var sh=N&&N.sheets?N.sheets:0,html='<div style="white-space:nowrap"><div style="font-size:13px;opacity:.9">'+(ar()?'وقت القص الكلي':'Total cutting time')+'</div><div style="font-size:13px;opacity:.9">'+C.Q+(ar()?' قطعة':(C.Q==1?' part':' parts'))+(sh?' · '+sh+(ar()?(sh==1?' لوح':' ألواح'):(sh==1?' sheet':' sheets')):'')+'</div></div><b style="font-size:28px;white-space:nowrap">'+fm(C.totMin)+'</b>';
     var plain=(C.partMin||0)*C.Q,save=plain-C.totMin,ce=save>0.004;
     var mk=function(min,extra){return '<div style="white-space:nowrap"><div style="font-size:13px;opacity:.9">'+(ar()?'وقت القص الكلي':'Total cutting time')+'</div><div style="font-size:13px;opacity:.9">'+C.Q+(ar()?' قطعة':(C.Q==1?' part':' parts'))+(sh?' · '+sh+(ar()?(sh==1?' لوح':' ألواح'):(sh==1?' sheet':' sheets')):'')+'</div>'+(extra?'<div style="font-size:12px;opacity:.95;margin-top:2px">'+extra+'</div>':'')+'</div><b style="font-size:28px;white-space:nowrap">'+fm(min)+'</b>'};
-    var hA=mk(plain,''),hB=mk(C.totMin,ce?(ar()?'مع القص بالحافة المشتركة: توفير '+fm(save):'With co-edge: saves '+fm(save)):'');
+    var hA='<div style="white-space:nowrap"><div style="font-size:13px;opacity:.9">'+(ar()?'وقت قص القطعة الواحدة':'Cutting time for 1 part')+'</div><div style="font-size:13px;opacity:.9">'+(ar()?'الوقت الكلي للكمية في التعشيش أدناه':'Total for all parts: see nesting below')+'</div></div><b style="font-size:28px;white-space:nowrap">'+fm(C.partMin||0)+'</b>',hB=mk(C.totMin,ce?(ar()?'مع القص بالحافة المشتركة: توفير '+fm(save):'With co-edge: saves '+fm(save)):'');
     var eA=bar('qTotA','dtTime'),eB=bar('qTotB','nsOut');
     if(eA){eA.style.display='flex';if(eA.innerHTML!==hA)eA.innerHTML=hA}
     if(eB){eB.style.display='flex';if(eB.innerHTML!==hB)eB.innerHTML=hB}
